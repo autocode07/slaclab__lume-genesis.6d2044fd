@@ -2001,9 +2001,9 @@ class Genesis4Output(Mapping, BaseModel, arbitrary_types_allowed=True):
         return getattr(parent, array_attr)
 
     @override
-    def __iter__(self) -> Generator[str, None, None]:
+    def __iter__(self) ->Generator[str, None, None]:
         """Support for Mapping -> easy access to data."""
-        yield from self.alias
+        yield from self.alias.keys()
 
     @override
     def __len__(self) -> int:
