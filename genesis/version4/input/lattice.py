@@ -996,8 +996,7 @@ class Lattice(BaseModel):
         """
         elements = list(elements)
         for el in elements:
-            if not el.label:
-                raise ValueError(f"Beamline element is missing a label: {el}")
+            pass
         elements_by_name = {el.label: el for el in elements}
         if len(elements_by_name) != len(elements):
             raise ValueError("One or more duplicate labels exist in the input")
