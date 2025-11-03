@@ -1,0 +1,37 @@
+# conda env create -f environment.yml
+name: lume-genesis-dev
+channels:
+  - conda-forge
+dependencies:
+  - python>=3.9
+  - eval-type-backport
+  - lume-base
+  - genesis2=*=mpi_openmpi*
+  - genesis4 >=4.6.7=mpi_openmpi*
+  - h5py=*=mpi_openmpi*
+  - jinja2
+  - lark
+  - numpy
+  - openpmd-beamphysics >=0.9.10
+  - prettytable
+  - psutil
+  - pydantic >2
+  - pydantic-settings
+  # Developer
+  - pytao
+  - ffmpeg
+  - pytest
+  - pytest-cov
+  - jupyterlab >=3
+  - jupyterlab-lsp
+  - python-lsp-server
+  - matplotlib
+  - pygments
+  - mkdocs
+  - mkdocstrings
+  - mkdocs-jupyter
+  - mkdocs-material
+  - mkdocstrings-python
+  - ruff
+  - typing-extensions
+  - pip
