@@ -130,10 +130,6 @@ class _OutputBase(BaseModel):
         repr=False,
     )
 
-    def __init__(self, **kwargs: Any) -> None:
-        extra = _split_extra(type(self), kwargs)
-        super().__init__(**kwargs, extra=extra)
-
     @classmethod
     def from_hdf5_data(cls, dct: Dict[str, OutputDataType], **kwargs: Any):
         dct = cls._fix_scalar_data(dct)
