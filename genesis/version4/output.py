@@ -1259,7 +1259,6 @@ def _hdf_summary(
     """
     res = {}
     for attr, hdf_key in obj.hdf_key_map.items():
-        full_attr = ".".join(attr for attr in (base_attr, attr))
         full_key = "/".join(key for key in (base_key, hdf_key))
 
         if isinstance(obj, Genesis4Output) and attr == "field":
@@ -1284,8 +1283,6 @@ def _hdf_summary(
                 units = obj.units.get(attr, None)
 
             desc = fld.description or ""
-
-            path_to_remove = f"({full_key})"
             desc = desc.replace(path_to_remove, "")
 
             units_to_remove = f"[{str(units)}]"
@@ -1300,8 +1297,6 @@ def _hdf_summary(
                 "units": units,
                 "description": desc.strip(),
             }
-
-        value = getattr(obj, attr)
         if isinstance(value, _OutputBase):
             for sub_key, info in _hdf_summary(
                 value,
