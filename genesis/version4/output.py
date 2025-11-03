@@ -104,6 +104,7 @@ class RunInfo(BaseModel):
     )
 
     @property
+    @property
     def success(self) -> bool:
         """`True` if the run was successful."""
         return not self.error
