@@ -113,7 +113,7 @@ def _empty_ndarray():
     return np.zeros(0)
 
 
-class _OutputBase(BaseModel):
+class _OutputBase():
     """Output model base class."""
 
     units: Dict[str, PydanticPmdUnit] = pydantic.Field(default_factory=dict, repr=False)
