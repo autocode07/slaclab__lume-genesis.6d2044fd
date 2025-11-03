@@ -1418,46 +1418,58 @@ class Genesis4Output(Mapping, BaseModel, arbitrary_types_allowed=True):
 
     def update_aliases(self) -> None:
         """Update aliases based on available data."""
-        self.alias.update(tools.make_dotted_aliases(self))
-
-        if self.field is not None:
-            self.alias.update(
-                tools.make_dotted_aliases(
-                    self.field,
-                    existing_aliases=self.alias,
-                    attr_prefix="field.",
-                    alias_prefix="field_",
-                )
-            )
-
-            self.alias.update(
-                tools.make_dotted_aliases(
-                    self.field,
-                    existing_aliases=self.alias,
-                    attr_prefix="field.",
-                    alias_prefix="field1_",
-                )
-            )
-
+        self.alias.clear()
+    
+        # Global data
+        for field_name in self.globals.model_fields:
+            if hasattr(self.globals, field_name) and isinstance(getattr(self.globals, field_name), np.ndarray):
+                self.alias[field_name] = f"globals.{field_name}"
+    
+        # Beam data
+        for field_name in self.beam.model_fields:
+            if hasattr(self.beam, field_name) and isinstance(getattr(self.beam, field_name), np.ndarray):
+                self.alias[f"beam_{field_name}"] = f"beam.{field_name}"
+    
+        # Beam statistics
+        if self.beam.stat is not None:
+            for field_name in self.beam.stat.model_fields:
+                if hasattr(self.beam.stat, field_name) and isinstance(getattr(self.beam.stat, field_name), np.ndarray):
+                    self.alias[f"beam_{field_name}"] = f"beam.stat.{field_name}"
+    
+        # Field data for each harmonic
         for harmonic, field in self.field_harmonics.items():
-            if harmonic > 1:
-                self.alias.update(
-                    tools.make_dotted_aliases(
-                        field,
-                        existing_aliases=self.alias,
-                        attr_prefix=f"field_harmonics[{harmonic}].",
-                        alias_prefix=f"field{harmonic}_",
-                    )
-                )
-
-        custom_aliases = {
-            # Back-compat
-            "beam_sigma_energy": "beam.stat.sigma_energy",
-            "beam_sigma_x": "beam.stat.sigma_x",
-            "beam_sigma_y": "beam.stat.sigma_y",
-        }
-        for alias_from, alias_to in custom_aliases.items():
-            self.alias.setdefault(alias_from, alias_to)
+            # Regular field data
+            for field_name in field.model_fields:
+                if hasattr(field, field_name) and isinstance(getattr(field, field_name), np.ndarray):
+                    if harmonic == 1:
+                        # First harmonic gets special treatment - can be accessed without number
+                        self.alias[f"field_{field_name}"] = f"field_harmonics[{harmonic}].{field_name}"
+                    self.alias[f"field{harmonic}_{field_name}"] = f"field_harmonics[{harmonic}].{field_name}"
+        
+            # Field computed fields (like peak_power)
+            for field_name in field.model_computed_fields:
+                if harmonic == 1:
+                    self.alias[f"field_{field_name}"] = f"field_harmonics[{harmonic}].{field_name}"
+                self.alias[f"field{harmonic}_{field_name}"] = f"field_harmonics[{harmonic}].{field_name}"
+        
+            # Field statistics
+            if field.stat is not None:
+                for field_name in field.stat.model_fields:
+                    if hasattr(field.stat, field_name) and isinstance(getattr(field.stat, field_name), np.ndarray):
+                        if harmonic == 1:
+                            self.alias[f"field_{field_name}"] = f"field_harmonics[{harmonic}].stat.{field_name}"
+                        self.alias[f"field{harmonic}_{field_name}"] = f"field_harmonics[{harmonic}].stat.{field_name}"
+    
+        # Lattice data
+        for field_name in self.lattice.model_fields:
+            if hasattr(self.lattice, field_name) and isinstance(getattr(self.lattice, field_name), np.ndarray):
+                self.alias[field_name] = f"lattice.{field_name}"
+    
+        # Meta data - only add arrays, not nested objects
+        for field_name in self.meta.model_fields:
+            attr_value = getattr(self.meta, field_name, None)
+            if isinstance(attr_value, np.ndarray):
+                self.alias[f"meta_{field_name}"] = f"meta.{field_name}"
 
     @property
     def field_globals(self) -> OutputFieldGlobal:
