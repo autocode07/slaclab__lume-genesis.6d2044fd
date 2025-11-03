@@ -1319,12 +1319,11 @@ def _check_for_unsupported_key(key: str):
 
     Raises `KeyError` if so.
     """
-    if key == "power":
-        raise KeyError(
-            'The key "power" is no longer accepted.  To specify peak power '
-            'for the 1st harmonic, you can use "field_peak_power", '
-            'and for the Nth harmonic you can use "fieldN_peak_power".'
-        )
+    # List of deprecated or removed keys
+    deprecated_keys = set()  # Currently empty, but can be populated as keys are deprecated
+    
+    if key in deprecated_keys:
+        raise KeyError(f"Key '{key}' is no longer supported and has been deprecated or removed.")
 
 
 class Genesis4Output(Mapping, BaseModel, arbitrary_types_allowed=True):
