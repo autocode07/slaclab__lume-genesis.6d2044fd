@@ -658,7 +658,7 @@ class Lattice(BaseModel):
                     for inner in _inspect(el):
                         yield _InspectElement(
                             z=inner.z if inner.z is not None else z,
-                            context=[name] + inner.context,
+                            context=inner.context + [name],
                             element=inner.element,
                         )
             else:
