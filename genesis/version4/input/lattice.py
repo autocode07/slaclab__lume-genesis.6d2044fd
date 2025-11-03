@@ -63,7 +63,6 @@ LineItem = Union[str, "DuplicatedLineItem", "PositionedLineItem", AnyBeamlineEle
 
 class ZElement(NamedTuple):
     """A tuple of a Z position and its corresponding beamline element."""
-
     zend: float
     element: AnyBeamlineElement
 
